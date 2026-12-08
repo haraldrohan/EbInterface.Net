@@ -19,6 +19,14 @@ namespace EbInterface.Mcp.Tests
 
             await using McpClient client = await McpClient.CreateAsync(transport);
 
+            // Paketversion wie auf nuget.org (aus Directory.Build.props), nicht die Assembly-Version „x.y.z.0“
+            string expectedVersion = typeof(ProtocolTests).Assembly
+                .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+                .Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion.Split('+')[0];
+            Assert.NotNull(client.ServerInfo);
+            Assert.Equal("ebinterface", client.ServerInfo!.Name);
+            Assert.Equal(expectedVersion, client.ServerInfo.Version);
+
             var tools = await client.ListToolsAsync();
             Assert.Equal(
                 new[] { "explain_code", "read_invoice", "upgrade_invoice", "validate_invoice" },

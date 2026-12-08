@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -22,7 +23,7 @@ namespace EbInterface.Mcp
                     options.ServerInfo = new ModelContextProtocol.Protocol.Implementation
                     {
                         Name = "ebinterface",
-                        Version = typeof(Program).Assembly.GetName().Version?.ToString() ?? "0.0.0",
+                        Version = PackageVersion(),
                     };
                     options.ServerInstructions =
                         "Werkzeuge für ebInterface-Rechnungen (österreichischer E-Rechnungsstandard, Versionen 4.3 bis 6.1): " +
@@ -33,6 +34,18 @@ namespace EbInterface.Mcp
                 .WithToolsFromAssembly();
 
             await builder.Build().RunAsync();
+        }
+
+        /// <summary>
+        /// Paketversion wie auf nuget.org (z. B. „0.1.1-alpha“), nicht die vierstellige Assembly-Version. Die
+        /// InformationalVersion enthält beim Build mit SourceLink zusätzlich „+“ und den Commit-Hash; das wird abgeschnitten.
+        /// </summary>
+        internal static string PackageVersion()
+        {
+            string? informational = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            if (string.IsNullOrEmpty(informational)) return "0.0.0";
+            int plus = informational!.IndexOf('+');
+            return plus >= 0 ? informational.Substring(0, plus) : informational;
         }
     }
 }

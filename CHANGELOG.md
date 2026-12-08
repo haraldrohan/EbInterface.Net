@@ -4,6 +4,16 @@ Alle wesentlichen Änderungen werden hier dokumentiert. Das Format folgt [Keep a
 
 ## [Unveröffentlicht]
 
+## [0.1.1-alpha] – 2026-12-08
+
+Wartungsversion.
+
+### Geändert
+- MCP-Server: meldet über das Protokoll die Paketversion (z. B. „0.1.1-alpha“) statt der Assembly-Version „0.1.0.0“.
+- MCP-Server: aktualisierte Abhängigkeiten (`ModelContextProtocol` 2.4.1, `Microsoft.Extensions.Hosting` 10.0.15).
+- Lizenzhinweis zu den eingebetteten Schemas in `THIRD-PARTY-NOTICES.md` kürzer gefasst.
+- Build: SourceLink kommt aus dem .NET-SDK; der eigene Paketverweis entfällt.
+
 ## [0.1.0-alpha] – 2026-10-28
 
 Erste Vorabversion.
@@ -25,5 +35,6 @@ Erste Vorabversion.
 **MCP-Server**
 - Zusatzpaket `EbInterface.Net.Mcp`: lokaler MCP-Server (.NET-Tool `ebinterface-mcp`) mit `validate_invoice`, `read_invoice`, `upgrade_invoice` und `explain_code`, z. B. für Claude Code und Claude Desktop.
 
-[Unveröffentlicht]: https://github.com/haraldrohan/EbInterface.Net/compare/v0.1.0-alpha...HEAD
+[Unveröffentlicht]: https://github.com/haraldrohan/EbInterface.Net/compare/v0.1.1-alpha...HEAD
+[0.1.1-alpha]: https://github.com/haraldrohan/EbInterface.Net/compare/v0.1.0-alpha...v0.1.1-alpha
 [0.1.0-alpha]: https://github.com/haraldrohan/EbInterface.Net/releases/tag/v0.1.0-alpha
