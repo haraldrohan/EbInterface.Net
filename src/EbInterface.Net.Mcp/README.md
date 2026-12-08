@@ -9,7 +9,7 @@ aktualisieren.
 ## Installation
 
 ```
-dotnet tool install -g EbInterface.Net.Mcp --prerelease
+dotnet tool install -g EbInterface.Net.Mcp
 ```
 
 Voraussetzung ist .NET 8 oder neuer. Danach steht der Befehl `ebinterface-mcp` zur Verfügung.

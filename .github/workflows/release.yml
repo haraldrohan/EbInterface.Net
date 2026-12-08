@@ -1,4 +1,4 @@
-# Veröffentlicht das NuGet-Paket, wenn ein Versions-Tag wie v0.1.0-alpha gepusht wird.
+# Veröffentlicht das NuGet-Paket, wenn ein Versions-Tag wie v0.1.1 gepusht wird.
 # Ablauf: bauen und testen, Version prüfen, packen – dann wartet der Job auf die Freigabe im Environment „release“
 # (GitHub fragt nach einer Bestätigung) und lädt erst danach per Trusted Publishing zu nuget.org hoch.
 # Kein API-Schlüssel im Repository: NuGet/login tauscht ein kurzlebiges GitHub-Token gegen einen Schlüssel,

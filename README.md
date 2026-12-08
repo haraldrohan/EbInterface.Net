@@ -13,7 +13,8 @@ Unabhängige .NET-Implementierung des österreichischen E-Rechnungsstandards **e
 
 ## Status
 
-Frühe Entwicklungsphase (`0.1.0-alpha`). Die API kann sich noch ändern.
+Frühe Entwicklungsphase (Version 0.x). Die Bibliothek ist getestet und einsatzbereit, die öffentliche API kann sich bis 1.0 aber
+noch ändern.
 
 | Funktion | 4.3 | 5.0 | 6.0 | 6.1 | 7.0 |
 |---|---|---|---|---|---|
@@ -27,7 +28,7 @@ Frühe Entwicklungsphase (`0.1.0-alpha`). Die API kann sich noch ändern.
 ## Installation
 
 ```
-dotnet add package EbInterface.Net --prerelease
+dotnet add package EbInterface.Net
 ```
 
 Unterstützt .NET Standard 2.0 (damit auch .NET Framework ab 4.6.1) und .NET 8. Keine Abhängigkeiten zu anderen Paketen.

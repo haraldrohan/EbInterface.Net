@@ -37,7 +37,7 @@ namespace EbInterface.Mcp
         }
 
         /// <summary>
-        /// Paketversion wie auf nuget.org (z. B. „0.1.1-alpha“), nicht die vierstellige Assembly-Version. Die
+        /// Paketversion wie auf nuget.org (z. B. „0.1.1“), nicht die vierstellige Assembly-Version. Die
         /// InformationalVersion enthält beim Build mit SourceLink zusätzlich „+“ und den Commit-Hash; das wird abgeschnitten.
         /// </summary>
         internal static string PackageVersion()
