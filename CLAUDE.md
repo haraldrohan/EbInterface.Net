@@ -17,9 +17,9 @@ Private Hintergrundnotizen (nur lokal, nicht im Repository): @~/.claude/ebinterf
 
 - **Namen:** Repository und NuGet-Paket `EbInterface.Net`; Namespace `EbInterface` (ohne `.Net`). Unterbereiche
   z. B. `EbInterface.Validation`. Keine Klasse darf `EbInterface` heißen; die zentrale Modellklasse heißt `EbInvoice`.
-- **Ein Paket**, keine Abhängigkeiten. Aufteilen erst, wenn ein Teil fremde Abhängigkeiten braucht: später
-  `EbInterface.Net.EInvoicing` (Adapter zu International.EInvoicing) und `EbInterface.Net.Mcp`
-  (MCP-Server als dotnet tool, Befehl `ebinterface-mcp`). Kein `.Core`-Paket.
+- **Pakete:** `EbInterface.Net` ohne Abhängigkeiten, dazu `EbInterface.Net.Mcp` (siehe unten). Weitere Pakete nur,
+  wenn ein Teil fremde Abhängigkeiten braucht (geplant: `EbInterface.Net.EInvoicing`, Adapter zu
+  International.EInvoicing). Kein `.Core`-Paket.
 - **Zielframeworks:** `netstandard2.0` und `net8.0`. netstandard2.0 ist Pflicht (.NET Framework 4.x, oft VB.NET).
   Keine APIs/Sprachfeatures, die dort fehlen (kein `record`, kein `init`, keine Default-Interface-Methoden).
 - **Schemas:** Git-Submodule `external/ebinterface-standards` (austriapro/ebinterface-standards) auf festem Commit,
@@ -50,7 +50,6 @@ Eine Stufe läuft nur, wenn die vorige ohne Fehler bestanden wurde:
 5. später: EN-16931-Regeln, nur für 7.0 und als Teil von `Standard`; in C#, Codes mit den Kennungen der Norm
    (`EN-BR-CO-10`); auf dem XML
 
-
 Fehlercodes sind **stabil**: ein Code je Regel, nach Veröffentlichung keine Bedeutungsänderung, keine Wiederverwendung.
 Meldungen auf **Deutsch**, verständlich, mit Hinweis zur Behebung, mit Zeile/Spalte wo möglich.
 
@@ -70,7 +69,8 @@ nicht darstellbare Angaben → `WRT-02`, außer mit `AllowDataLoss`. 1.0 erst mi
 
 ## Regeln von e-Rechnung.gv.at
 
-Vollständige, umgesetzte Regelliste mit Codes und Auslegungen: @docs/pruefregeln.md
+Vollständige, umgesetzte Regelliste mit Codes, Auslegungen und Abgleich mit dem Portal: `docs/pruefregeln.md` –
+vor jeder Arbeit an Regeln oder Fehlercodes lesen. Abgleich mit dem Test-Upload: Skill `test-upload`.
 
 Grundsätze dazu:
 
@@ -97,15 +97,10 @@ Grundsätze dazu:
   Original vergleichen; die `[CHANGE]`-Stellen sind als eigene C#-Regeln umgesetzt.
 - **Bund-Beispiele** (https://www.erechnung.gv.at/files/xml/example-ebi61.xml, ebenso ebi60, ebi50, ebi43,
   ebi43-finalsettlement): **nur Referenz, nicht committen.** Eigene Testdaten nach diesem Vorbild unter
-  `tests/EbInterface.Net.Tests/TestData/<ver>/`. Die Beispiele bestehen das Profil ohne Fehler; nur ebi43-finalsettlement
-  erzeugt die Warnung ERB-09, weil dort FS/FN/FBG fehlen (Stand 2026-09-25) – nach Regeländerungen lokal erneut prüfen.
+  `tests/EbInterface.Net.Tests/TestData/<ver>/`.
 - **Einkäufergruppen-Liste** (https://www.erechnung.gv.at/go/ekgrlist-excel): **nur Referenz, nicht einbetten**
   (Lizenz ungeklärt, ändert sich).
-- **Endgültiger Test:** https://test.erechnung.gv.at/go/test_upload – ohne Anmeldung, ohne USP. Nur eigene,
-  synthetische Testrechnungen hochladen, keine echten Rechnungsdaten. Formular: POST mit `invoice` (Datei),
-  `action=perform` und `$ph_nonce` aus der Seite (Sitzungs-Cookie nötig). Höchstens etwa eine Anfrage pro 45 Sekunden,
-  sonst sperrt das Portal vorübergehend. Testdaten brauchen gültige UIDs (Prüfziffer) und Datumswerte in der Zukunft.
-  Ergebnisse des Abgleichs vom 25./26.09.2026 stehen in `docs/pruefregeln.md`.
+- **Endgültiger Test:** Test-Upload von e-Rechnung.gv.at – Ablauf und Regeln im Skill `test-upload`.
 - **Referenzimplementierung .NET (archiviert, MIT, (c) 2015 AUSTRIAPRO):**
   https://github.com/austriapro/ebinterface-word-plugin – u. a. `ebIModels/Models/erbInvoiceValidation.cs`,
   `ebIValidation/Validation/*` (IBAN, BIC, UID, GLN). Deckt 4.0–5.0 ab. **Neu schreiben, nicht forken.** Wo Code oder
@@ -126,21 +121,17 @@ Grundsätze dazu:
 - Keine E-Mail-Adressen in Dateien (Testdaten nur mit reservierten Beispieldomains wie `example.org`); Commits nur mit
   der GitHub-Noreply-Adresse 14447036+haraldrohan@users.noreply.github.com; Sicherheitsmeldungen über GitHub Private
   Vulnerability Reporting.
-- **Guardrails:** `.claude/hooks/git-guard.sh` (PreToolUse-Hook) sperrt für Claude Force-Push, `reset --hard`,
-  `clean -f`, `branch -D`, `checkout/restore .` sowie Release-Tags `v*` und `gh release create`. Solche Schritte führt
-  Harald selbst aus. Der Hook prüft den ganzen Befehlstext – auch Testskripte oder Commit-Nachrichten, die diese
-  Befehle nur erwähnen, werden gesperrt (dann über eine Datei arbeiten). `.github/scripts/check-content.sh` (CI-Job
-  `content`) lehnt BRZ-Schemas/-Beispiele und fremde E-Mail-Adressen ab.
+- **Guardrails:** `.claude/hooks/git-guard.sh` sperrt für Claude Befehle, die Arbeit verwerfen, sowie Release-Tags
+  und GitHub-Releases – das macht Harald selbst; nicht umgehen. Der Hook prüft den ganzen Befehlstext, auch
+  Commit-Nachrichten: Nachrichten und Testfälle daher über Dateien übergeben. Der CI-Job `content` lehnt
+  BRZ-Schemas/-Beispiele und fremde E-Mail-Adressen ab.
 - Keine Wertungen über andere Firmen, Projekte oder Websites in öffentlichen Dateien – auch nicht in
   Commit-Nachrichten. Solche Notizen gehören in ~/.claude/ebinterface-hintergrund.md.
 
 ## Veröffentlichung auf NuGet
 
-Über `.github/workflows/release.yml`: Tag `v<Version>` pushen (muss zu `<Version>` in Directory.Build.props und einem Abschnitt
-`## [<Version>]` im CHANGELOG passen) → bauen, testen, packen → Freigabe im GitHub-Environment `release` (nur
-haraldrohan, nur Tags `v*`) → Trusted Publishing zu nuget.org (kein API-Schlüssel; Secret `NUGET_USER` = Profilname auf
-nuget.org; Regel auf nuget.org: Owner haraldrohan, Repository EbInterface.Net, Workflow release.yml, Environment
-release). Die Regel muss beide Pakete erlauben (`EbInterface.Net` und `EbInterface.Net.Mcp`).
+Über `.github/workflows/release.yml` mit Tag `v<Version>`, Freigabe im Environment `release` und Trusted Publishing.
+Ablauf, Aufgabenteilung und Prüfung danach: Skill `nuget-release`.
 
 ## MCP-Server (`src/EbInterface.Net.Mcp`)
 
@@ -163,11 +154,8 @@ dotnet pack src/EbInterface.Net -c Release -o artifacts
 
 ## Stand und nächste Schritte
 
-Erledigt: Versionserkennung (4.3–6.1), XSD-Prüfung 4.3–6.1 mit deutschen Meldungen, Rechnungsmodell und Reader 4.3–6.1, Writer 6.1 und Versions-Upgrade auf 6.1, XXE-Schutz, Prüfprofile, Regeln von
-e-Rechnung.gv.at (ERB-01 bis ERB-40) samt Abgleich mit dem Test-Upload und Rechenprüfungen (ERB-26 bis ERB-29, ERB-39), eigene Testdaten, CI.
-MCP-Server `EbInterface.Net.Mcp`. **0.1.0-alpha am 2026-10-28 auf nuget.org veröffentlicht**, **0.1.1 am 2026-12-08** (Wartung, erste Version ohne Vorabversions-Kennzeichen; beide Pakete, GitHub-Release als
-Vorabversion), **0.2.0 am 2026-12-09** (inkompatibel: Modell mit EN-16931-Namen und BT-Kennungen in der Doku; beide
-Pakete über release.yml; release.yml legt kein GitHub-Release an – das macht Harald bei Bedarf von Hand).
+Erledigt für 4.3–6.1: Erkennung, XSD-Prüfung, e-Rechnung.gv.at (ERB-01 bis ERB-40), Modell und Reader, Writer 6.1
+und Upgrade auf 6.1; MCP-Server; CI. **Aktuell veröffentlicht: 0.2.0 (2026-12-09)** – Verlauf im CHANGELOG.
 
 Als Nächstes, in dieser Reihenfolge:
 1. ebInterface 7.0, sobald ein Schemaentwurf vorliegt (Schema, Modellfelder, Reader, Writer mit `WriterOptions` und
