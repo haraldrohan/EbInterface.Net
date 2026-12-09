@@ -169,7 +169,7 @@ MCP-Server `EbInterface.Net.Mcp`. **0.1.0-alpha am 2026-10-28 auf nuget.org ver�
 Vorabversion).
 
 Als Nächstes, in dieser Reihenfolge:
-1. 0.2.0: Umbenennung auf EN-Namen (Tabelle in docs/entscheidungen-7.0.md) und BT-Kennungen in der Doku.
+1. 0.2.0 veröffentlichen: Umbenennung auf EN-Namen und BT-Kennungen sind fertig, Version und CHANGELOG gesetzt; Tag `v0.2.0` setzt Harald.
 2. ebInterface 7.0, sobald ein Schemaentwurf vorliegt (Schema, Modellfelder, Reader, Writer mit `WriterOptions` und
    `WRT-02`, EN-16931-Regeln).
    Bis dahin austriapro/ebi7 beobachten.

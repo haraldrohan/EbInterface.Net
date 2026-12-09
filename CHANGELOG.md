@@ -4,15 +4,15 @@ Alle wesentlichen Änderungen werden hier dokumentiert. Das Format folgt [Keep a
 
 ## [Unveröffentlicht]
 
-### Hinzugefügt
-- Jeder Typ und jede Eigenschaft des Modells nennt in der XML-Doku die Kennung in der EN 16931 (z. B. „EN 16931:
-  BT-1“ für `EbInvoice.InvoiceNumber`) oder „keine Entsprechung“. Grundlage ist der Vergleich von ebInterface 6.1
-  mit der EN 16931 (Fassung 2026) aus dem Arbeitskreis zu ebInterface 7.0.
+## [0.2.0] – 2026-12-09
+
+**Inkompatible Version:** Das Modell verwendet jetzt die Namen der EN 16931 (Vorbereitung auf ebInterface 7.0).
+Code, der das Modell nutzt, muss nach der Tabelle unten umgestellt werden – meist genügt Suchen und Ersetzen.
+Prüfung, Fehlercodes und das gelesene und geschriebene XML sind unverändert.
 
 ### Geändert (inkompatibel)
 
-Das Modell übernimmt die Begriffe der EN 16931, auf der ebInterface 7.0 aufbaut. Bestehender Code muss die Namen
-umstellen; das gelesene und geschriebene XML bleibt unverändert (Hintergrund: `docs/entscheidungen-7.0.md`).
+Hintergrund: [Entscheidungen zu ebInterface 7.0](https://github.com/haraldrohan/EbInterface.Net/blob/main/docs/entscheidungen-7.0.md).
 
 | bisher | neu |
 |---|---|
@@ -31,6 +31,11 @@ umstellen; das gelesene und geschriebene XML bleibt unverändert (Hintergrund: `
 | `EbInvoice.TaxItems` | `EbInvoice.VatBreakdowns` |
 | Klasse `Delivery` | `DeliveryInformation` |
 | `Delivery` (Rechnung und Zeile) | `DeliveryInformation` |
+
+### Hinzugefügt
+- Jeder Typ und jede Eigenschaft des Modells nennt in der XML-Doku die Kennung in der EN 16931 (z. B. „EN 16931:
+  BT-1“ für `EbInvoice.InvoiceNumber`) oder „keine Entsprechung“. Grundlage ist der Vergleich von ebInterface 6.1
+  mit der EN 16931 (Fassung 2026) aus dem Arbeitskreis zu ebInterface 7.0.
 
 ## [0.1.1] – 2026-12-08
 
@@ -64,6 +69,7 @@ Erste Vorabversion.
 **MCP-Server**
 - Zusatzpaket `EbInterface.Net.Mcp`: lokaler MCP-Server (.NET-Tool `ebinterface-mcp`) mit `validate_invoice`, `read_invoice`, `upgrade_invoice` und `explain_code`, z. B. für Claude Code und Claude Desktop.
 
-[Unveröffentlicht]: https://github.com/haraldrohan/EbInterface.Net/compare/v0.1.1...HEAD
+[Unveröffentlicht]: https://github.com/haraldrohan/EbInterface.Net/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/haraldrohan/EbInterface.Net/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/haraldrohan/EbInterface.Net/compare/v0.1.0-alpha...v0.1.1
 [0.1.0-alpha]: https://github.com/haraldrohan/EbInterface.Net/releases/tag/v0.1.0-alpha
