@@ -26,7 +26,8 @@ Stand: 09.12.2026. Ergebnis einer Entwurfsrunde vor dem ersten Schemaentwurf von
    | `ReductionOrSurcharge` | `AllowanceCharge` | BG-20/21, BG-27/28 |
    | `TaxItem` | `VatBreakdown` | BG-23 |
    | `Delivery` | `DeliveryInformation` | BG-13 |
-   | `ItemList`, `BelowTheLineItem`, `OrderingParty`, `FurtherIdentification` | unverändert | keine Entsprechung |
+   | `ItemList`, `OrderingParty`, `FurtherIdentification` | unverändert | keine Entsprechung |
+   | `BelowTheLineItem` | unverändert | BG-34 (neu in der Fassung 2026; erst nach der Umbenennung erkannt) |
 
    Eigenschaften werden entsprechend umbenannt (z. B. `EbInvoice.Biller` → `EbInvoice.Seller`).
 3. **Harter Schnitt in 0.2.0:** alle Umbenennungen auf einmal, ohne veraltete Namen (Typen lassen sich in C# nicht
@@ -56,8 +57,22 @@ Stand: 09.12.2026. Ergebnis einer Entwurfsrunde vor dem ersten Schemaentwurf von
 
 ### Versionen und Zusammenarbeit
 
-11. **1.0 erst mit Unterstützung für 7.0.** Offene Bruchstellen: Zeilengruppen (`ItemList`), `DocumentType` gegenüber
-    BT-3 (UNTDID 1001), `PaymentMethod` gegenüber BT-81 (UNTDID 4461). Ausnahme: Ein Hersteller braucht vorher eine
-    stabile Zusage – dann diese Stellen bewusst festlegen und 1.0 früher.
-12. **ebi7 beobachten und Rückmeldungen dort einbringen**, vor allem zu den Bruchstellen aus Punkt 11 und zu
-    maschinenlesbaren `EBI-BT`-Kennungen im Schema (z. B. in `xs:annotation`).
+11. **1.0 erst mit Unterstützung für 7.0.** Ausnahme: Ein Hersteller braucht vorher eine stabile Zusage – dann die
+    Bruchstellen unten bewusst festlegen und 1.0 früher.
+12. **ebi7 beobachten.** Beschlüsse von dort fließen in dieses Dokument ein.
+
+## Folgen aus Beschlüssen des Arbeitskreises
+
+Stand der [Issues in ebi7](https://github.com/austriapro/ebi7/issues) am 09.12.2026; Arbeitsstand, kein Schema.
+
+- **Zeilengruppen bleiben** ([#71](https://github.com/austriapro/ebi7/issues/71)): `PositionNumber` wird Pflicht,
+  Datentyp `IDType`, eindeutig über alle `ItemList`s. Für uns: `ItemList` bleibt; `InvoiceLine.PositionNumber` wird
+  beim Schreiben von 7.0 Pflicht.
+- **Dokumenttyp nach UNTDID 1001** ([#2](https://github.com/austriapro/ebi7/issues/2)): Die eigene Codeliste wird
+  durch UNTDID 1001 ersetzt, mit festem Mapping der bisherigen Werte; der Attributname `DocumentType` bleibt.
+  Schlussrechnung vorerst als 877. Für uns: Das Enum `DocumentType` reicht für 7.0 nicht – Umbau mit 7.0 (vor 1.0).
+  Offen: Codes für `SubsequentCredit` und `SubsequentDebit`.
+- **Zahlungsart mit Code nach UNTDID 4461** ([#47](https://github.com/austriapro/ebi7/issues/47)): Die Struktur der
+  Zahlungsarten bleibt, je Art sind bestimmte Codes zulässig; neu `CashPayment` (Code 10); bei `NoPayment` entfällt
+  BG-16. Für uns: neue Unterklasse `CashPayment` und eine Eigenschaft für den Code. Offen: wie der Code im Schema
+  steht und welcher Wert beim Upgrade von 6.1 gilt.
