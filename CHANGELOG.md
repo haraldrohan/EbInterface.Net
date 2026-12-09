@@ -4,6 +4,10 @@ Alle wesentlichen Änderungen werden hier dokumentiert. Das Format folgt [Keep a
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Begriffsübersicht `docs/begriffe.md`: deutscher Fachbegriff, Element in ebInterface, Begriff in der EN 16931 und
+  Name im Modell, z. B. Rechnungssteller = `Biller` = BG-4 Seller = `Seller`. Ein Test hält die Namen aktuell.
+
 ## [0.2.0] – 2026-12-09
 
 **Inkompatible Version:** Das Modell verwendet jetzt die Namen der EN 16931 (Vorbereitung auf ebInterface 7.0).

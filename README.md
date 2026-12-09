@@ -75,6 +75,8 @@ Das Modell verwendet die Begriffe der europäischen Norm EN 16931, auf der ebInt
 `Buyer` statt `Biller` und `InvoiceRecipient`, `InvoiceLine`, `AllowanceCharge`, `VatBreakdown`. Jeder Typ und jede
 Eigenschaft nennt in der Doku die Kennung in der Norm, z. B. „EN 16931: BT-1“ für `InvoiceNumber`. Seit 0.2.0; die
 Umstellung von 0.1.x steht im [CHANGELOG](https://github.com/haraldrohan/EbInterface.Net/blob/main/CHANGELOG.md).
+Welcher Begriff aus ebInterface oder dem Geschäftsalltag welchem Namen im Modell entspricht, zeigt die
+[Begriffsübersicht](https://github.com/haraldrohan/EbInterface.Net/blob/main/docs/begriffe.md).
 
 ### Rechnung schreiben und auf 6.1 aktualisieren
 
