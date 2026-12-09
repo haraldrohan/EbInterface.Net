@@ -4,7 +4,7 @@
 
 Unabhängige Open-Source-Bibliothek (MIT) für den österreichischen E-Rechnungsstandard **ebInterface** auf .NET:
 lesen, schreiben und prüfen – inklusive der Sonderregeln von e-Rechnung.gv.at – und ebInterface 7.0, sobald es
-erscheint (geplant Ende 2026, mit formalem Syntax-Binding an EN 16931).
+erscheint (formales Syntax-Binding an EN 16931; seit 09/2026 in Workshops des Arbeitskreises, Schema noch offen).
 
 **Zielgruppe:** österreichische Softwarehersteller mit .NET-Produkten (ERP, Buchhaltung, Warenwirtschaft,
 Hausverwaltung), Anbieter von Zusatzmodulen, Integratoren. Nicht Endanwender.
@@ -47,7 +47,9 @@ Eine Stufe läuft nur, wenn die vorige ohne Fehler bestanden wurde:
    .NET-Meldungstexte nie parsen (unter .NET Framework mit Sprachpaket sind sie bereits deutsch)
 4. **e-Rechnung.gv.at** – nur im Profil `ERechnungGvAt` (`ERB-xx`); Regeln für 4.3–6.1. In 4.3 sind
    Attribute qualifiziert (`eb:DocumentType`) – Attributnamen immer über `Context.Attr` bilden
-5. später: EN-16931-Regeln für 7.0
+5. später: EN-16931-Regeln, nur für 7.0 und als Teil von `Standard`; in C#, Codes mit den Kennungen der Norm
+   (`EN-BR-CO-10`); auf dem XML
+
 
 Fehlercodes sind **stabil**: ein Code je Regel, nach Veröffentlichung keine Bedeutungsänderung, keine Wiederverwendung.
 Meldungen auf **Deutsch**, verständlich, mit Hinweis zur Behebung, mit Zeile/Spalte wo möglich.
@@ -60,6 +62,11 @@ Attributen ab). Der Reader liest nur schemagültige Dokumente. Klassen mit `get;
 Schemareihenfolge, erfindet keine Werte (Ausnahme beim Upgrade: Steuerkategorie S/E, Sprachcode) und
 `EbInterfaceWriter` gibt nur schemagültiges XML aus; leere Pflichtwerte und `default(DateTime)` meldet er als `WRT-01`
 (das Schema lässt leere Texte zu). `Party` und `PaymentMethod` haben interne Konstruktoren – keine fremden Ableitungen.
+
+**Ausrichtung für 7.0** (vollständig in `docs/entscheidungen-7.0.md`, vor Arbeit am Modell lesen): Das Modell folgt der Semantik der EN 16931 –
+EN-Namen, wo es eine Entsprechung gibt (`Seller`, `Buyer`, `InvoiceLine` …), BT/BG-Kennung in der XML-Doku als
+`<remarks>EN 16931: BT-xx</remarks>`. Neue Felder erst mit Schemaentwurf. Writer: `WriterOptions.Version` (Vorgabe 6.1),
+nicht darstellbare Angaben → `WRT-02`, außer mit `AllowDataLoss`. 1.0 erst mit 7.0.
 
 ## Regeln von e-Rechnung.gv.at
 
@@ -105,7 +112,8 @@ Grundsätze dazu:
   Logik übernommen wird: Herkunft im Code vermerken, MIT-Hinweis beibehalten (siehe THIRD-PARTY-NOTICES.md).
 - **Java-Referenz:** https://github.com/phax/ph-ebinterface – zum Abgleich von Verhalten.
 - **7.0:** https://github.com/austriapro/ebi7 und https://www.ebinterface.org/forum/ (Bereich „ebInterface 7.0“).
-- AUSTRIAPRO veröffentlicht **kein** Schematron; die Prüfung läuft über das XSD plus eigene Regeln.
+- AUSTRIAPRO veröffentlicht für 4.3–6.1 **kein** Schematron; die Prüfung läuft über das XSD plus eigene Regeln. Für
+  7.0 ist Schematron geplant – es dient nur als Quelle und CI-Abgleich, nie als Laufzeitbestandteil (XSLT 2.0).
 
 ## Arbeitsweise
 
@@ -161,5 +169,8 @@ MCP-Server `EbInterface.Net.Mcp`. **0.1.0-alpha am 2026-10-28 auf nuget.org ver�
 Vorabversion).
 
 Als Nächstes, in dieser Reihenfolge:
-1. ebInterface 7.0, sobald veröffentlicht (Schema, Reader, Writer, EN-16931-Regeln).
-2. Nach Bedarf der Hersteller: fehlende Modellteile (Extension, AdditionalInformation, Classification, Fremdwährung).
+1. 0.2.0: Umbenennung auf EN-Namen (Tabelle in docs/entscheidungen-7.0.md) und BT-Kennungen in der Doku.
+2. ebInterface 7.0, sobald ein Schemaentwurf vorliegt (Schema, Modellfelder, Reader, Writer mit `WriterOptions` und
+   `WRT-02`, EN-16931-Regeln).
+   Bis dahin austriapro/ebi7 beobachten.
+3. Nach Bedarf der Hersteller: fehlende Modellteile (Extension, AdditionalInformation, Classification, Fremdwährung).
