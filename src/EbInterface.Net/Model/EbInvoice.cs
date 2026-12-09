@@ -50,11 +50,11 @@ namespace EbInterface.Model
         /// <summary>Lieferung.</summary>
         public Delivery? Delivery { get; set; }
 
-        /// <summary>Rechnungssteller.</summary>
-        public Biller Biller { get; set; } = new Biller();
+        /// <summary>Rechnungssteller (Verkäufer); in ebInterface <c>Biller</c>.</summary>
+        public Seller Seller { get; set; } = new Seller();
 
-        /// <summary>Rechnungsempfänger.</summary>
-        public InvoiceRecipient InvoiceRecipient { get; set; } = new InvoiceRecipient();
+        /// <summary>Rechnungsempfänger (Käufer); in ebInterface <c>InvoiceRecipient</c>.</summary>
+        public Buyer Buyer { get; set; } = new Buyer();
 
         /// <summary>Auftraggeber, falls abweichend vom Rechnungsempfänger.</summary>
         public OrderingParty? OrderingParty { get; set; }

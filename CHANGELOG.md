@@ -4,6 +4,18 @@ Alle wesentlichen Änderungen werden hier dokumentiert. Das Format folgt [Keep a
 
 ## [Unveröffentlicht]
 
+### Geändert (inkompatibel)
+
+Das Modell übernimmt die Begriffe der EN 16931, auf der ebInterface 7.0 aufbaut. Bestehender Code muss die Namen
+umstellen; das gelesene und geschriebene XML bleibt unverändert (Hintergrund: `docs/entscheidungen-7.0.md`).
+
+| bisher | neu |
+|---|---|
+| Klasse `Biller` | `Seller` |
+| Klasse `InvoiceRecipient` | `Buyer` |
+| `EbInvoice.Biller` | `EbInvoice.Seller` |
+| `EbInvoice.InvoiceRecipient` | `EbInvoice.Buyer` |
+
 ## [0.1.1] – 2026-12-08
 
 Wartungsversion und erste Version ohne Vorabversions-Kennzeichen: Die Pakete lassen sich jetzt ohne `--prerelease`

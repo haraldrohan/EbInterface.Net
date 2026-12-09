@@ -25,7 +25,7 @@ namespace EbInterface.Tests
             Assert.Equal(xml.Root.Element(ns + "InvoiceNumber")!.Value, invoice.InvoiceNumber);
             Assert.Equal(xml.Descendants(ns + "ListLineItem").Count(), invoice.AllLineItems.Count());
             Assert.Equal(decimal.Parse(xml.Root.Element(ns + "PayableAmount")!.Value, System.Globalization.CultureInfo.InvariantCulture), invoice.PayableAmount);
-            Assert.NotEmpty(invoice.Biller.VatIdentificationNumber);
+            Assert.NotEmpty(invoice.Seller.VatIdentificationNumber);
         }
 
         [Fact]
@@ -42,18 +42,18 @@ namespace EbInterface.Tests
             Assert.Equal(new DateTime(2026, 9, 1), invoice.InvoiceDate);
             Assert.Equal(new DateTime(2026, 8, 28), invoice.Delivery!.Date);
 
-            Biller biller = invoice.Biller;
-            Assert.Equal("ATU12345675", biller.VatIdentificationNumber);
-            Assert.Equal("50012345", biller.InvoiceRecipientsBillerId);
+            Seller seller = invoice.Seller;
+            Assert.Equal("ATU12345675", seller.VatIdentificationNumber);
+            Assert.Equal("50012345", seller.InvoiceRecipientsBillerId);
             Assert.Equal(new[] { "FS:Linz", "FN:123456a", "FBG:Landesgericht Linz" },
-                biller.FurtherIdentifications.Select(f => $"{f.IdentificationType}:{f.Value}"));
-            Assert.Equal("Beispiel Handels GmbH", biller.Address!.Name);
-            Assert.Equal("4020", biller.Address.Zip);
-            Assert.Equal("AT", biller.Address.CountryCode);
-            Assert.Equal("Österreich", biller.Address.CountryName);
-            Assert.Equal(new[] { "rechnung@example.org" }, biller.Address.Emails);
+                seller.FurtherIdentifications.Select(f => $"{f.IdentificationType}:{f.Value}"));
+            Assert.Equal("Beispiel Handels GmbH", seller.Address!.Name);
+            Assert.Equal("4020", seller.Address.Zip);
+            Assert.Equal("AT", seller.Address.CountryCode);
+            Assert.Equal("Österreich", seller.Address.CountryName);
+            Assert.Equal(new[] { "rechnung@example.org" }, seller.Address.Emails);
 
-            Assert.Equal("4700000001", invoice.InvoiceRecipient.OrderReference!.OrderId);
+            Assert.Equal("4700000001", invoice.Buyer.OrderReference!.OrderId);
 
             LineItem first = invoice.AllLineItems.First();
             Assert.Equal(new[] { "Druckerpapier A4, 500 Blatt" }, first.Descriptions);
@@ -105,7 +105,7 @@ namespace EbInterface.Tests
             Assert.Equal(EbInterfaceVersion.V4p3, invoice.SourceVersion);
             Assert.Equal(DocumentType.Invoice, invoice.DocumentType); // qualifiziertes Attribut eb:DocumentType
             Assert.Equal("EUR", invoice.Currency);
-            Assert.Equal(new[] { "FS", "FN", "FBG" }, invoice.Biller.FurtherIdentifications.Select(f => f.IdentificationType));
+            Assert.Equal(new[] { "FS", "FN", "FBG" }, invoice.Seller.FurtherIdentifications.Select(f => f.IdentificationType));
 
             LineItem first = invoice.AllLineItems.First();
             Assert.Equal(20m, first.TaxPercent);     // aus VATRate
@@ -128,10 +128,10 @@ namespace EbInterface.Tests
             EbInvoice invoice = EbInterfaceReader.ReadFile(path);
 
             string? contactInXml = xml.Root.Element(ns + "Biller")!.Element(ns + "Address")!.Element(ns + "Contact")?.Value;
-            Assert.Equal(contactInXml, invoice.Biller.Contact?.Name);
+            Assert.Equal(contactInXml, invoice.Seller.Contact?.Name);
 
             Assert.Equal("Herr Karl-Heinz Riegler", contactInXml);
-            Assert.Equal("Firma", invoice.Biller.Contact!.Salutation);
+            Assert.Equal("Firma", invoice.Seller.Contact!.Salutation);
 
             int exemptionsInXml = xml.Descendants(ns + "ListLineItem").Count(l => l.Element(ns + "TaxExemption") != null);
             Assert.Equal(exemptionsInXml, invoice.AllLineItems.Count(l => l.TaxExemptionReason != null));

@@ -46,8 +46,8 @@ namespace EbInterface.Internal
                 InvoiceDate = Date(e, "InvoiceDate") ?? default,
                 CancelledOriginalDocument = Map(El(e, "CancelledOriginalDocument"), MapDocumentReference),
                 Delivery = Map(El(e, "Delivery"), MapDelivery),
-                Biller = MapBiller(El(e, "Biller")!),
-                InvoiceRecipient = MapInvoiceRecipient(El(e, "InvoiceRecipient")!),
+                Seller = MapSeller(El(e, "Biller")!),
+                Buyer = MapBuyer(El(e, "InvoiceRecipient")!),
                 OrderingParty = Map(El(e, "OrderingParty"), MapOrderingParty),
                 TotalGrossAmount = Dec(e, "TotalGrossAmount") ?? 0m,
                 PrepaidAmount = Dec(e, "PrepaidAmount"),
@@ -106,23 +106,23 @@ namespace EbInterface.Internal
 
         // --- Parteien -----------------------------------------------------------------------------
 
-        private Biller MapBiller(XElement e)
+        private Seller MapSeller(XElement e)
         {
-            var biller = new Biller { InvoiceRecipientsBillerId = Text(e, "InvoiceRecipientsBillerID") };
-            FillParty(biller, e);
-            return biller;
+            var seller = new Seller { InvoiceRecipientsBillerId = Text(e, "InvoiceRecipientsBillerID") };
+            FillParty(seller, e);
+            return seller;
         }
 
-        private InvoiceRecipient MapInvoiceRecipient(XElement e)
+        private Buyer MapBuyer(XElement e)
         {
-            var recipient = new InvoiceRecipient
+            var buyer = new Buyer
             {
                 BillersInvoiceRecipientId = Text(e, "BillersInvoiceRecipientID"),
                 AccountingArea = Text(e, "AccountingArea"),
                 SubOrganizationId = Text(e, "SubOrganizationID"),
             };
-            FillParty(recipient, e);
-            return recipient;
+            FillParty(buyer, e);
+            return buyer;
         }
 
         private OrderingParty MapOrderingParty(XElement e)

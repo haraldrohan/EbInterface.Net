@@ -93,10 +93,10 @@ namespace EbInterface.Mcp
 
             var text = new StringBuilder();
             text.AppendLine($"{invoice.DocumentType} {invoice.InvoiceNumber} vom {Date(invoice.InvoiceDate)} ({invoice.SourceVersion.ToDisplayString()}, {invoice.Currency})");
-            text.AppendLine($"Rechnungssteller: {PartyLine(invoice.Biller)}" +
-                (invoice.Biller.InvoiceRecipientsBillerId != null ? $", Lieferantennummer {invoice.Biller.InvoiceRecipientsBillerId}" : string.Empty));
-            text.AppendLine($"Rechnungsempfänger: {PartyLine(invoice.InvoiceRecipient)}" +
-                (invoice.InvoiceRecipient.OrderReference != null ? $", Auftragsreferenz {invoice.InvoiceRecipient.OrderReference.OrderId}" : string.Empty));
+            text.AppendLine($"Rechnungssteller: {PartyLine(invoice.Seller)}" +
+                (invoice.Seller.InvoiceRecipientsBillerId != null ? $", Lieferantennummer {invoice.Seller.InvoiceRecipientsBillerId}" : string.Empty));
+            text.AppendLine($"Rechnungsempfänger: {PartyLine(invoice.Buyer)}" +
+                (invoice.Buyer.OrderReference != null ? $", Auftragsreferenz {invoice.Buyer.OrderReference.OrderId}" : string.Empty));
             if (invoice.Delivery != null)
                 text.AppendLine($"Lieferung: {(invoice.Delivery.Date.HasValue ? Date(invoice.Delivery.Date.Value) : $"{Date(invoice.Delivery.PeriodFrom)} bis {Date(invoice.Delivery.PeriodTo)}")}");
 

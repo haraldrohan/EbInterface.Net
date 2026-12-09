@@ -90,7 +90,7 @@ namespace EbInterface.Tests
             Assert.Equal("E", exempt.TaxCategoryCode);
             Assert.Equal("Steuerfrei (gemäß § x UStG)", exempt.TaxExemptionReason);
             Assert.All(upgraded.AllLineItems.Where(l => l.TaxPercent > 0), l => Assert.Equal("S", l.TaxCategoryCode));
-            Assert.Equal("Herr Karl-Heinz Riegler", upgraded.Biller.Contact!.Name);
+            Assert.Equal("Herr Karl-Heinz Riegler", upgraded.Seller.Contact!.Name);
         }
 
         [Fact]

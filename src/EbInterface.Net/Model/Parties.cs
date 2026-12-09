@@ -6,7 +6,7 @@ namespace EbInterface.Model
     /// <summary>Gemeinsame Angaben von Rechnungssteller, Rechnungsempfänger und Auftraggeber.</summary>
     public abstract class Party
     {
-        // Nur die Parteien dieser Bibliothek (Biller, InvoiceRecipient, OrderingParty) – eigene Ableitungen könnte der Writer nicht abbilden.
+        // Nur die Parteien dieser Bibliothek (Seller, Buyer, OrderingParty) – eigene Ableitungen könnte der Writer nicht abbilden.
         internal Party()
         {
         }
@@ -27,15 +27,15 @@ namespace EbInterface.Model
         public Contact? Contact { get; set; }
     }
 
-    /// <summary>Rechnungssteller.</summary>
-    public sealed class Biller : Party
+    /// <summary>Rechnungssteller (Verkäufer); in ebInterface das Element <c>Biller</c>.</summary>
+    public sealed class Seller : Party
     {
         /// <summary>Lieferantennummer beim Rechnungsempfänger.</summary>
         public string? InvoiceRecipientsBillerId { get; set; }
     }
 
-    /// <summary>Rechnungsempfänger.</summary>
-    public sealed class InvoiceRecipient : Party
+    /// <summary>Rechnungsempfänger (Käufer); in ebInterface das Element <c>InvoiceRecipient</c>.</summary>
+    public sealed class Buyer : Party
     {
         /// <summary>Kundennummer beim Rechnungssteller.</summary>
         public string? BillersInvoiceRecipientId { get; set; }
