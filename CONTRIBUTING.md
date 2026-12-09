@@ -27,6 +27,8 @@ UID-Nummern, IBANs und Beträge durch erfundene Werte ersetzen.
 - **Keine Abhängigkeiten** zu anderen Paketen und **keine Netzwerkzugriffe** in der Bibliothek.
 - XML immer über die sicheren Einstellungen in `Internal/XmlSettings` lesen.
 - Öffentliche Typen und Mitglieder bekommen XML-Doku-Kommentare auf Deutsch; alles andere bleibt `internal`.
+- Öffentliche Typen und Eigenschaften im Modell (`EbInterface.Model`) nennen ihre Kennung in der EN 16931:
+  `<remarks>EN 16931: BT-10</remarks>` oder `<remarks>EN 16931: keine Entsprechung</remarks>`. Ein Test prüft das.
 - **Jede Regel braucht Tests** – mindestens einen positiven und einen negativen Fall.
 - **Fehlercodes sind stabil.** Neue Regeln bekommen einen neuen Code; bestehende Codes ändern ihre Bedeutung nie.
   Neue Codes in [docs/pruefregeln.md](docs/pruefregeln.md) eintragen.

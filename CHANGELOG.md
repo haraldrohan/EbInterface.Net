@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen werden hier dokumentiert. Das Format folgt [Keep a
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+- Jeder Typ und jede Eigenschaft des Modells nennt in der XML-Doku die Kennung in der EN 16931 (z. B. „EN 16931:
+  BT-1“ für `EbInvoice.InvoiceNumber`) oder „keine Entsprechung“. Grundlage ist der Vergleich von ebInterface 6.1
+  mit der EN 16931 (Fassung 2026) aus dem Arbeitskreis zu ebInterface 7.0.
+
 ### Geändert (inkompatibel)
 
 Das Modell übernimmt die Begriffe der EN 16931, auf der ebInterface 7.0 aufbaut. Bestehender Code muss die Namen
