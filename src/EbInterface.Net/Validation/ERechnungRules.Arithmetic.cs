@@ -27,11 +27,11 @@ namespace EbInterface.Validation
         private static void CheckArithmetic(Context ctx)
         {
             EbInvoice invoice = InvoiceMapper.Map(ctx.Invoice, ctx.Version);
-            List<LineItem> lines = invoice.AllLineItems.ToList();
+            List<InvoiceLine> lines = invoice.AllInvoiceLines.ToList();
 
             for (int i = 0; i < lines.Count && i < ctx.LineItems.Count; i++)
             {
-                LineItem line = lines[i];
+                InvoiceLine line = lines[i];
                 decimal expected = ExpectedLineAmount(line);
                 // Das Portal prüft netto (AF-0025/AF-0089) und brutto (AF-0026) mit derselben Toleranz.
                 bool netDiffers = Differs(line.LineItemAmount, expected);
@@ -42,7 +42,7 @@ namespace EbInterface.Validation
                     ctx.Error("ERB-26", at,
                         $"Der Zeilenbetrag {Format(line.LineItemAmount)} passt nicht zu Menge × Einzelpreis" +
                         (line.BaseQuantity is decimal b && b != 1m ? " ÷ Preiseinheit" : string.Empty) +
-                        (line.ReductionsAndSurcharges.Count > 0 ? " − Abschläge + Aufschläge" : string.Empty) +
+                        (line.AllowancesAndCharges.Count > 0 ? " − Abschläge + Aufschläge" : string.Empty) +
                         $" (= {Format(expected)}).");
                 }
             }
@@ -53,19 +53,19 @@ namespace EbInterface.Validation
         }
 
         /// <summary>Menge × Einzelpreis ÷ Preiseinheit − Abschläge + Aufschläge der Zeile.</summary>
-        private static decimal ExpectedLineAmount(LineItem line)
+        private static decimal ExpectedLineAmount(InvoiceLine line)
         {
             decimal amount = line.Quantity * line.UnitPrice / (line.BaseQuantity is decimal b && b != 0m ? b : 1m);
-            foreach (ReductionOrSurcharge item in line.ReductionsAndSurcharges)
+            foreach (AllowanceCharge item in line.AllowancesAndCharges)
             {
-                if (item.Kind == ReductionOrSurchargeKind.Reduction) amount -= AmountOf(item);
-                else if (item.Kind == ReductionOrSurchargeKind.Surcharge) amount += AmountOf(item);
+                if (item.Kind == AllowanceChargeKind.Allowance) amount -= AmountOf(item);
+                else if (item.Kind == AllowanceChargeKind.Charge) amount += AmountOf(item);
             }
 
             return amount;
         }
 
-        private static decimal AmountOf(ReductionOrSurcharge item) =>
+        private static decimal AmountOf(AllowanceCharge item) =>
             item.Amount ?? (item.BaseAmount ?? 0m) * (item.Percentage ?? 0m) / 100m;
 
         private static void CheckRoundingAmount(Context ctx, EbInvoice invoice)
@@ -82,20 +82,20 @@ namespace EbInterface.Validation
         /// Wie im Portal werden die Zeilen aus Menge × Preis berechnet, nicht aus dem angegebenen Zeilenbetrag.
         /// Eine Vorauszahlung (PrepaidAmount) wird vom Portal nicht abgezogen.
         /// </summary>
-        private static void CheckPayableAmount(Context ctx, EbInvoice invoice, List<LineItem> lines)
+        private static void CheckPayableAmount(Context ctx, EbInvoice invoice, List<InvoiceLine> lines)
         {
             decimal expected = lines.Sum(l => Gross(ExpectedLineAmount(l), l.TaxPercent));
-            foreach (ReductionOrSurcharge item in invoice.ReductionsAndSurcharges)
+            foreach (AllowanceCharge item in invoice.AllowancesAndCharges)
             {
                 decimal gross = Gross(AmountOf(item), item.TaxPercent ?? 0m);
-                if (item.Kind == ReductionOrSurchargeKind.Reduction) expected -= gross;
-                else if (item.Kind == ReductionOrSurchargeKind.Surcharge) expected += gross;
+                if (item.Kind == AllowanceChargeKind.Allowance) expected -= gross;
+                else if (item.Kind == AllowanceChargeKind.Charge) expected += gross;
             }
 
             expected += invoice.BelowTheLineItems.Sum(b => b.LineItemAmount);
             expected += invoice.RoundingAmount ?? 0m;
 
-            int summed = Math.Max(1, lines.Count + invoice.ReductionsAndSurcharges.Count);
+            int summed = Math.Max(1, lines.Count + invoice.AllowancesAndCharges.Count);
             // Ob das Portal sonstige Steuern (OtherTax) einrechnet, ist nicht geklärt – beide Varianten gelten als richtig.
             decimal otherTaxes = invoice.OtherTaxes.Sum(t => t.TaxAmount);
             if (Differs(invoice.PayableAmount, expected, summed) &&
@@ -109,27 +109,27 @@ namespace EbInterface.Validation
         }
 
         /// <summary>Steuergrundlage je Steuersatz = Summe der Zeilen ± Auf-/Abschläge; Steuerbetrag = Grundlage × Satz.</summary>
-        private static void CheckTaxSummary(Context ctx, EbInvoice invoice, List<LineItem> lines)
+        private static void CheckTaxSummary(Context ctx, EbInvoice invoice, List<InvoiceLine> lines)
         {
             List<XElement> taxElements = (ctx.Version == EbInterfaceVersion.V4p3
                 ? ctx.Invoice.Element(ctx.Ns + "Tax")?.Element(ctx.Ns + "VAT")?.Elements(ctx.Ns + "VATItem")
                 : ctx.Invoice.Element(ctx.Ns + "Tax")?.Elements(ctx.Ns + "TaxItem"))?.ToList() ?? new List<XElement>();
 
-            for (int i = 0; i < invoice.TaxItems.Count && i < taxElements.Count; i++)
+            for (int i = 0; i < invoice.VatBreakdowns.Count && i < taxElements.Count; i++)
             {
-                TaxItem tax = invoice.TaxItems[i];
+                VatBreakdown tax = invoice.VatBreakdowns[i];
 
                 decimal expectedBase = lines.Where(l => l.TaxPercent == tax.TaxPercent).Sum(ExpectedLineAmount);
-                foreach (ReductionOrSurcharge item in invoice.ReductionsAndSurcharges.Where(r => r.TaxPercent == tax.TaxPercent))
+                foreach (AllowanceCharge item in invoice.AllowancesAndCharges.Where(r => r.TaxPercent == tax.TaxPercent))
                 {
-                    if (item.Kind == ReductionOrSurchargeKind.Reduction) expectedBase -= AmountOf(item);
-                    else if (item.Kind == ReductionOrSurchargeKind.Surcharge) expectedBase += AmountOf(item);
+                    if (item.Kind == AllowanceChargeKind.Allowance) expectedBase -= AmountOf(item);
+                    else if (item.Kind == AllowanceChargeKind.Charge) expectedBase += AmountOf(item);
                 }
 
                 // Mehrere Steuerzeilen mit gleichem Satz (z. B. unterschiedliche Kategorien) nicht auseinanderrechnen.
-                bool unique = invoice.TaxItems.Count(t => t.TaxPercent == tax.TaxPercent) == 1;
+                bool unique = invoice.VatBreakdowns.Count(t => t.TaxPercent == tax.TaxPercent) == 1;
                 int summed = Math.Max(1, lines.Count(l => l.TaxPercent == tax.TaxPercent) +
-                    invoice.ReductionsAndSurcharges.Count(r => r.TaxPercent == tax.TaxPercent));
+                    invoice.AllowancesAndCharges.Count(r => r.TaxPercent == tax.TaxPercent));
                 if (unique && Differs(tax.TaxableAmount, expectedBase, summed))
                 {
                     ctx.Error("ERB-29", taxElements[i],

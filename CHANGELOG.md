@@ -15,6 +15,17 @@ umstellen; das gelesene und geschriebene XML bleibt unverändert (Hintergrund: `
 | Klasse `InvoiceRecipient` | `Buyer` |
 | `EbInvoice.Biller` | `EbInvoice.Seller` |
 | `EbInvoice.InvoiceRecipient` | `EbInvoice.Buyer` |
+| Klasse `LineItem` | `InvoiceLine` |
+| `ItemList.LineItems` | `ItemList.InvoiceLines` |
+| `EbInvoice.AllLineItems` | `EbInvoice.AllInvoiceLines` |
+| Klasse `ReductionOrSurcharge` | `AllowanceCharge` |
+| Enum `ReductionOrSurchargeKind` | `AllowanceChargeKind` |
+| `ReductionOrSurchargeKind.Reduction` / `.Surcharge` | `AllowanceChargeKind.Allowance` / `.Charge` (`OtherVatableTax` bleibt) |
+| `ReductionsAndSurcharges` (Rechnung und Zeile) | `AllowancesAndCharges` |
+| Klasse `TaxItem` | `VatBreakdown` |
+| `EbInvoice.TaxItems` | `EbInvoice.VatBreakdowns` |
+| Klasse `Delivery` | `DeliveryInformation` |
+| `Delivery` (Rechnung und Zeile) | `DeliveryInformation` |
 
 ## [0.1.1] – 2026-12-08
 

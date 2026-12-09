@@ -56,10 +56,10 @@ namespace EbInterface.Tests
             Assert.Equal(EbInterfaceVersion.V6p1, upgraded.SourceVersion);
             Assert.Equal(original.InvoiceNumber, upgraded.InvoiceNumber);
             Assert.Equal(original.PayableAmount, upgraded.PayableAmount);
-            Assert.Equal(original.AllLineItems.Count(), upgraded.AllLineItems.Count());
-            Assert.Equal(original.AllLineItems.Select(l => l.LineItemAmount), upgraded.AllLineItems.Select(l => l.LineItemAmount));
-            Assert.Equal(original.TaxItems.Select(t => t.TaxAmount), upgraded.TaxItems.Select(t => t.TaxAmount));
-            Assert.All(upgraded.AllLineItems, l => Assert.NotNull(l.TaxCategoryCode));
+            Assert.Equal(original.AllInvoiceLines.Count(), upgraded.AllInvoiceLines.Count());
+            Assert.Equal(original.AllInvoiceLines.Select(l => l.LineItemAmount), upgraded.AllInvoiceLines.Select(l => l.LineItemAmount));
+            Assert.Equal(original.VatBreakdowns.Select(t => t.TaxAmount), upgraded.VatBreakdowns.Select(t => t.TaxAmount));
+            Assert.All(upgraded.AllInvoiceLines, l => Assert.NotNull(l.TaxCategoryCode));
         }
 
         [Theory]
@@ -86,10 +86,10 @@ namespace EbInterface.Tests
 
             EbInvoice upgraded = RoundTrip(original);
 
-            LineItem exempt = upgraded.AllLineItems.First(l => l.TaxExemptionReason != null);
+            InvoiceLine exempt = upgraded.AllInvoiceLines.First(l => l.TaxExemptionReason != null);
             Assert.Equal("E", exempt.TaxCategoryCode);
             Assert.Equal("Steuerfrei (gemäß § x UStG)", exempt.TaxExemptionReason);
-            Assert.All(upgraded.AllLineItems.Where(l => l.TaxPercent > 0), l => Assert.Equal("S", l.TaxCategoryCode));
+            Assert.All(upgraded.AllInvoiceLines.Where(l => l.TaxPercent > 0), l => Assert.Equal("S", l.TaxCategoryCode));
             Assert.Equal("Herr Karl-Heinz Riegler", upgraded.Seller.Contact!.Name);
         }
 

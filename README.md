@@ -63,7 +63,7 @@ using EbInterface.Model;
 EbInvoice invoice = EbInterfaceReader.ReadFile("rechnung.xml");   // 4.3, 5.0, 6.0 oder 6.1
 
 Console.WriteLine($"{invoice.InvoiceNumber} vom {invoice.InvoiceDate:d}: {invoice.PayableAmount} {invoice.Currency}");
-foreach (LineItem line in invoice.AllLineItems)
+foreach (InvoiceLine line in invoice.AllInvoiceLines)
     Console.WriteLine($"  {line.Quantity} {line.Unit} {line.Descriptions[0]} à {line.UnitPrice} ({line.TaxPercent} % USt)");
 ```
 

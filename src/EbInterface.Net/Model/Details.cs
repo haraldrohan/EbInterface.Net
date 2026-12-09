@@ -10,14 +10,14 @@ namespace EbInterface.Model
         public string? HeaderDescription { get; set; }
 
         /// <summary>Rechnungszeilen.</summary>
-        public List<LineItem> LineItems { get; } = new List<LineItem>();
+        public List<InvoiceLine> InvoiceLines { get; } = new List<InvoiceLine>();
 
         /// <summary>Fußtext.</summary>
         public string? FooterDescription { get; set; }
     }
 
     /// <summary>Rechnungszeile (Element <c>ListLineItem</c>).</summary>
-    public sealed class LineItem
+    public sealed class InvoiceLine
     {
         /// <summary>Positionsnummer.</summary>
         public string? PositionNumber { get; set; }
@@ -41,10 +41,10 @@ namespace EbInterface.Model
         public decimal? BaseQuantity { get; set; }
 
         /// <summary>Auf- und Abschläge dieser Zeile.</summary>
-        public List<ReductionOrSurcharge> ReductionsAndSurcharges { get; } = new List<ReductionOrSurcharge>();
+        public List<AllowanceCharge> AllowancesAndCharges { get; } = new List<AllowanceCharge>();
 
         /// <summary>Lieferung dieser Zeile.</summary>
-        public Delivery? Delivery { get; set; }
+        public DeliveryInformation? DeliveryInformation { get; set; }
 
         /// <summary>Auftragsreferenz des Rechnungsstellers.</summary>
         public LineOrderReference? BillersOrderReference { get; set; }
@@ -117,23 +117,24 @@ namespace EbInterface.Model
     }
 
     /// <summary>Art eines Auf- oder Abschlags.</summary>
-    public enum ReductionOrSurchargeKind
+    public enum AllowanceChargeKind
     {
-        /// <summary>Abschlag (Rabatt).</summary>
-        Reduction,
+        /// <summary>Abschlag, Rabatt (in ebInterface <c>Reduction</c>).</summary>
+        Allowance,
 
-        /// <summary>Aufschlag.</summary>
-        Surcharge,
+        /// <summary>Aufschlag (in ebInterface <c>Surcharge</c>).</summary>
+        Charge,
 
         /// <summary>Sonstige umsatzsteuerpflichtige Abgabe.</summary>
         OtherVatableTax,
     }
 
-    /// <summary>Auf- oder Abschlag auf Zeilen- oder Rechnungsebene.</summary>
-    public sealed class ReductionOrSurcharge
+    /// <summary>Auf- oder Abschlag auf Zeilen- oder Rechnungsebene (in ebInterface <c>Reduction</c>, <c>Surcharge</c>,
+    /// <c>OtherVATableTax</c> bzw. die Varianten <c>…ListLineItem</c>).</summary>
+    public sealed class AllowanceCharge
     {
         /// <summary>Art.</summary>
-        public ReductionOrSurchargeKind Kind { get; set; }
+        public AllowanceChargeKind Kind { get; set; }
 
         /// <summary>Basisbetrag.</summary>
         public decimal? BaseAmount { get; set; }
@@ -147,7 +148,7 @@ namespace EbInterface.Model
         /// <summary>Freitext.</summary>
         public string? Comment { get; set; }
 
-        /// <summary>Kennung der Abgabe (nur <see cref="ReductionOrSurchargeKind.OtherVatableTax"/>).</summary>
+        /// <summary>Kennung der Abgabe (nur <see cref="AllowanceChargeKind.OtherVatableTax"/>).</summary>
         public string? TaxId { get; set; }
 
         /// <summary>Steuersatz in Prozent (Rechnungsebene und sonstige Abgaben).</summary>

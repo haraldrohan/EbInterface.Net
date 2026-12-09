@@ -97,12 +97,12 @@ namespace EbInterface.Mcp
                 (invoice.Seller.InvoiceRecipientsBillerId != null ? $", Lieferantennummer {invoice.Seller.InvoiceRecipientsBillerId}" : string.Empty));
             text.AppendLine($"Rechnungsempfänger: {PartyLine(invoice.Buyer)}" +
                 (invoice.Buyer.OrderReference != null ? $", Auftragsreferenz {invoice.Buyer.OrderReference.OrderId}" : string.Empty));
-            if (invoice.Delivery != null)
-                text.AppendLine($"Lieferung: {(invoice.Delivery.Date.HasValue ? Date(invoice.Delivery.Date.Value) : $"{Date(invoice.Delivery.PeriodFrom)} bis {Date(invoice.Delivery.PeriodTo)}")}");
+            if (invoice.DeliveryInformation != null)
+                text.AppendLine($"Lieferung: {(invoice.DeliveryInformation.Date.HasValue ? Date(invoice.DeliveryInformation.Date.Value) : $"{Date(invoice.DeliveryInformation.PeriodFrom)} bis {Date(invoice.DeliveryInformation.PeriodTo)}")}");
 
-            LineItem[] lines = invoice.AllLineItems.ToArray();
+            InvoiceLine[] lines = invoice.AllInvoiceLines.ToArray();
             text.AppendLine($"Zeilen: {lines.Length}");
-            foreach (LineItem line in lines.Take(Math.Max(0, maxLines)))
+            foreach (InvoiceLine line in lines.Take(Math.Max(0, maxLines)))
             {
                 string reference = line.InvoiceRecipientsOrderReference?.OrderPositionNumber is string position ? $" [Pos. {position}]" : string.Empty;
                 text.AppendLine($"- {line.PositionNumber ?? "-"}: {string.Join(" / ", line.Descriptions)}{reference} – " +
@@ -115,7 +115,7 @@ namespace EbInterface.Mcp
             foreach (BelowTheLineItem item in invoice.BelowTheLineItems)
                 text.AppendLine($"- nach Steuer: {item.Description} {Num(item.LineItemAmount)}");
 
-            foreach (TaxItem tax in invoice.TaxItems)
+            foreach (VatBreakdown tax in invoice.VatBreakdowns)
                 text.AppendLine($"Steuer {Num(tax.TaxPercent)} % {tax.TaxCategoryCode}: Grundlage {Num(tax.TaxableAmount)}, Steuer {Num(tax.TaxAmount)}");
             text.AppendLine($"Gesamt brutto: {Num(invoice.TotalGrossAmount)}, zu zahlen: {Num(invoice.PayableAmount)} {invoice.Currency}");
             text.AppendLine($"Zahlung: {PaymentLine(invoice.PaymentMethod)}");

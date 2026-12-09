@@ -45,7 +45,7 @@ namespace EbInterface.Internal
                 InvoiceNumber = Text(e, "InvoiceNumber") ?? string.Empty,
                 InvoiceDate = Date(e, "InvoiceDate") ?? default,
                 CancelledOriginalDocument = Map(El(e, "CancelledOriginalDocument"), MapDocumentReference),
-                Delivery = Map(El(e, "Delivery"), MapDelivery),
+                DeliveryInformation = Map(El(e, "Delivery"), MapDelivery),
                 Seller = MapSeller(El(e, "Biller")!),
                 Buyer = MapBuyer(El(e, "InvoiceRecipient")!),
                 OrderingParty = Map(El(e, "OrderingParty"), MapOrderingParty),
@@ -68,11 +68,11 @@ namespace EbInterface.Internal
 
             XElement? reductions = El(e, "ReductionAndSurchargeDetails");
             if (reductions != null)
-                invoice.ReductionsAndSurcharges.AddRange(reductions.Elements().Select(MapHeaderReductionOrSurcharge).OfType<ReductionOrSurcharge>());
+                invoice.AllowancesAndCharges.AddRange(reductions.Elements().Select(MapHeaderReductionOrSurcharge).OfType<AllowanceCharge>());
 
             XElement tax = El(e, "Tax")!;
             IEnumerable<XElement> taxItems = _is43 ? Els(El(tax, "VAT"), "VATItem") : Els(tax, "TaxItem");
-            invoice.TaxItems.AddRange(taxItems.Select(MapTaxItem));
+            invoice.VatBreakdowns.AddRange(taxItems.Select(MapTaxItem));
             invoice.OtherTaxes.AddRange(Els(tax, "OtherTax").Select(MapOtherTax));
 
             return invoice;
@@ -88,11 +88,11 @@ namespace EbInterface.Internal
             Comment = Text(e, "Comment"),
         };
 
-        private Delivery MapDelivery(XElement e)
+        private DeliveryInformation MapDelivery(XElement e)
         {
             XElement? period = El(e, "Period");
             XElement? address = El(e, "Address");
-            return new Delivery
+            return new DeliveryInformation
             {
                 DeliveryId = Text(e, "DeliveryID"),
                 Date = Date(e, "Date"),
@@ -200,22 +200,22 @@ namespace EbInterface.Internal
         private ItemList MapItemList(XElement e)
         {
             var list = new ItemList { HeaderDescription = Text(e, "HeaderDescription"), FooterDescription = Text(e, "FooterDescription") };
-            list.LineItems.AddRange(Els(e, "ListLineItem").Select(MapLineItem));
+            list.InvoiceLines.AddRange(Els(e, "ListLineItem").Select(MapLineItem));
             return list;
         }
 
-        private LineItem MapLineItem(XElement e)
+        private InvoiceLine MapLineItem(XElement e)
         {
             XElement quantity = El(e, "Quantity")!;
             XElement unitPrice = El(e, "UnitPrice")!;
-            var line = new LineItem
+            var line = new InvoiceLine
             {
                 PositionNumber = Text(e, "PositionNumber"),
                 Quantity = ParseDecimal(quantity.Value),
                 Unit = Attr(quantity, "Unit") ?? string.Empty,
                 UnitPrice = ParseDecimal(unitPrice.Value),
                 BaseQuantity = ParseNullableDecimal(Attr(unitPrice, "BaseQuantity")),
-                Delivery = Map(El(e, "Delivery"), MapDelivery),
+                DeliveryInformation = Map(El(e, "Delivery"), MapDelivery),
                 BillersOrderReference = Map(El(e, "BillersOrderReference"), MapLineOrderReference),
                 InvoiceRecipientsOrderReference = Map(El(e, "InvoiceRecipientsOrderReference"), MapLineOrderReference),
                 LineItemAmount = Dec(e, "LineItemAmount") ?? 0m,
@@ -229,7 +229,7 @@ namespace EbInterface.Internal
 
             XElement? reductions = El(e, "ReductionAndSurchargeListLineItemDetails");
             if (reductions != null)
-                line.ReductionsAndSurcharges.AddRange(reductions.Elements().Select(MapLineReductionOrSurcharge).OfType<ReductionOrSurcharge>());
+                line.AllowancesAndCharges.AddRange(reductions.Elements().Select(MapLineReductionOrSurcharge).OfType<AllowanceCharge>());
 
             if (_is43)
             {
@@ -271,24 +271,24 @@ namespace EbInterface.Internal
             };
         }
 
-        private ReductionOrSurcharge? MapLineReductionOrSurcharge(XElement e)
+        private AllowanceCharge? MapLineReductionOrSurcharge(XElement e)
         {
             switch (e.Name.LocalName)
             {
-                case "ReductionListLineItem": return MapReductionBase(e, ReductionOrSurchargeKind.Reduction);
-                case "SurchargeListLineItem": return MapReductionBase(e, ReductionOrSurchargeKind.Surcharge);
+                case "ReductionListLineItem": return MapReductionBase(e, AllowanceChargeKind.Allowance);
+                case "SurchargeListLineItem": return MapReductionBase(e, AllowanceChargeKind.Charge);
                 case "OtherVATableTaxListLineItem": return MapOtherVatableTax(e);
                 default: return null; // Erweiterungen
             }
         }
 
-        private ReductionOrSurcharge? MapHeaderReductionOrSurcharge(XElement e)
+        private AllowanceCharge? MapHeaderReductionOrSurcharge(XElement e)
         {
-            ReductionOrSurcharge? item;
+            AllowanceCharge? item;
             switch (e.Name.LocalName)
             {
-                case "Reduction": item = MapReductionBase(e, ReductionOrSurchargeKind.Reduction); break;
-                case "Surcharge": item = MapReductionBase(e, ReductionOrSurchargeKind.Surcharge); break;
+                case "Reduction": item = MapReductionBase(e, AllowanceChargeKind.Allowance); break;
+                case "Surcharge": item = MapReductionBase(e, AllowanceChargeKind.Charge); break;
                 case "OtherVATableTax": return MapOtherVatableTax(e);
                 default: return null; // Erweiterungen
             }
@@ -308,7 +308,7 @@ namespace EbInterface.Internal
             return item;
         }
 
-        private ReductionOrSurcharge MapReductionBase(XElement e, ReductionOrSurchargeKind kind) => new ReductionOrSurcharge
+        private AllowanceCharge MapReductionBase(XElement e, AllowanceChargeKind kind) => new AllowanceCharge
         {
             Kind = kind,
             BaseAmount = Dec(e, "BaseAmount"),
@@ -318,19 +318,19 @@ namespace EbInterface.Internal
         };
 
         /// <summary>4.3: BaseAmount/Percentage/Amount/TaxID/Comment (+VATRate); ab 5.0: wie TaxItem plus TaxID.</summary>
-        private ReductionOrSurcharge MapOtherVatableTax(XElement e)
+        private AllowanceCharge MapOtherVatableTax(XElement e)
         {
             if (_is43)
             {
-                ReductionOrSurcharge item = MapReductionBase(e, ReductionOrSurchargeKind.OtherVatableTax);
+                AllowanceCharge item = MapReductionBase(e, AllowanceChargeKind.OtherVatableTax);
                 item.TaxId = Text(e, "TaxID");
                 item.TaxPercent = Dec(e, "VATRate");
                 return item;
             }
 
-            return new ReductionOrSurcharge
+            return new AllowanceCharge
             {
-                Kind = ReductionOrSurchargeKind.OtherVatableTax,
+                Kind = AllowanceChargeKind.OtherVatableTax,
                 BaseAmount = Dec(e, "TaxableAmount"),
                 Amount = Dec(e, "TaxAmount"),
                 Comment = Text(e, "Comment"),
@@ -342,12 +342,12 @@ namespace EbInterface.Internal
 
         // --- Steuer -------------------------------------------------------------------------------
 
-        private TaxItem MapTaxItem(XElement e)
+        private VatBreakdown MapTaxItem(XElement e)
         {
             if (_is43)
             {
                 XElement? exemption = El(e, "TaxExemption");
-                return new TaxItem
+                return new VatBreakdown
                 {
                     TaxableAmount = Dec(e, "TaxedAmount") ?? 0m,
                     TaxPercent = Dec(e, "VATRate") ?? 0m,
@@ -357,7 +357,7 @@ namespace EbInterface.Internal
                 };
             }
 
-            return new TaxItem
+            return new VatBreakdown
             {
                 TaxableAmount = Dec(e, "TaxableAmount") ?? 0m,
                 TaxPercent = Dec(e, "TaxPercent") ?? 0m,

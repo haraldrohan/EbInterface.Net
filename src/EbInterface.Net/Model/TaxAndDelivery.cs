@@ -3,7 +3,7 @@ using System;
 namespace EbInterface.Model
 {
     /// <summary>Umsatzsteuer zu einem Steuersatz (5.0+: <c>Tax/TaxItem</c>, 4.3: <c>Tax/VAT/VATItem</c>).</summary>
-    public sealed class TaxItem
+    public sealed class VatBreakdown
     {
         /// <summary>Bemessungsgrundlage.</summary>
         public decimal TaxableAmount { get; set; }
@@ -47,7 +47,7 @@ namespace EbInterface.Model
     }
 
     /// <summary>Lieferung (Element <c>Delivery</c>).</summary>
-    public sealed class Delivery
+    public sealed class DeliveryInformation
     {
         /// <summary>Lieferscheinnummer o. Ä.</summary>
         public string? DeliveryId { get; set; }

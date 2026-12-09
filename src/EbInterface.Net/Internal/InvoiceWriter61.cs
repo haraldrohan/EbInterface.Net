@@ -44,7 +44,7 @@ namespace EbInterface.Internal
                 El("InvoiceDate", Date(i.InvoiceDate)),
                 i.CancelledOriginalDocument == null ? null : WriteDocumentReference("CancelledOriginalDocument", i.CancelledOriginalDocument),
                 i.RelatedDocuments.Select(d => WriteDocumentReference("RelatedDocument", d)),
-                i.Delivery == null ? null : WriteDelivery(i.Delivery),
+                i.DeliveryInformation == null ? null : WriteDelivery(i.DeliveryInformation),
                 WriteParty("Biller", i.Seller, OptEl("InvoiceRecipientsBillerID", i.Seller.InvoiceRecipientsBillerId)),
                 WriteParty("InvoiceRecipient", i.Buyer,
                     OptEl("BillersInvoiceRecipientID", i.Buyer.BillersInvoiceRecipientId),
@@ -53,9 +53,9 @@ namespace EbInterface.Internal
                 i.OrderingParty == null ? null : WriteParty("OrderingParty", i.OrderingParty,
                     El("BillersOrderingPartyID", i.OrderingParty.BillersOrderingPartyId)),
                 WriteDetails(i),
-                i.ReductionsAndSurcharges.Count == 0 ? null : new XElement(Ns + "ReductionAndSurchargeDetails",
-                    i.ReductionsAndSurcharges.Select(WriteHeaderReductionOrSurcharge)),
-                new XElement(Ns + "Tax", i.TaxItems.Select(WriteTaxItem), i.OtherTaxes.Select(WriteOtherTax)),
+                i.AllowancesAndCharges.Count == 0 ? null : new XElement(Ns + "ReductionAndSurchargeDetails",
+                    i.AllowancesAndCharges.Select(WriteHeaderReductionOrSurcharge)),
+                new XElement(Ns + "Tax", i.VatBreakdowns.Select(WriteTaxItem), i.OtherTaxes.Select(WriteOtherTax)),
                 El("TotalGrossAmount", Dec(i.TotalGrossAmount)),
                 OptEl("PrepaidAmount", Dec(i.PrepaidAmount)),
                 OptEl("RoundingAmount", Dec(i.RoundingAmount)),
@@ -72,7 +72,7 @@ namespace EbInterface.Internal
             OptEl("DocumentType", d.DocumentType?.ToString()),
             OptEl("Comment", d.Comment));
 
-        private XElement WriteDelivery(Delivery d) => new XElement(Ns + "Delivery",
+        private XElement WriteDelivery(DeliveryInformation d) => new XElement(Ns + "Delivery",
             OptEl("DeliveryID", d.DeliveryId),
             d.Date.HasValue || !(d.PeriodFrom.HasValue || d.PeriodTo.HasValue)
                 ? El("Date", Date(d.Date))
@@ -120,7 +120,7 @@ namespace EbInterface.Internal
             OptEl("HeaderDescription", i.HeaderDescription),
             i.ItemLists.Select(list => new XElement(Ns + "ItemList",
                 OptEl("HeaderDescription", list.HeaderDescription),
-                list.LineItems.Select(WriteLineItem),
+                list.InvoiceLines.Select(WriteLineItem),
                 OptEl("FooterDescription", list.FooterDescription))),
             OptEl("FooterDescription", i.FooterDescription),
             i.BelowTheLineItems.Select(b => new XElement(Ns + "BelowTheLineItem",
@@ -129,15 +129,15 @@ namespace EbInterface.Internal
                 b.Reason == null && !b.ReasonDate.HasValue ? null
                     : new XElement(Ns + "Reason", OptAttr("Date", Date(b.ReasonDate)), b.Reason ?? string.Empty))));
 
-        private XElement WriteLineItem(LineItem l) => new XElement(Ns + "ListLineItem",
+        private XElement WriteLineItem(InvoiceLine l) => new XElement(Ns + "ListLineItem",
             OptEl("PositionNumber", l.PositionNumber),
             l.Descriptions.Select(d => El("Description", d)),
             l.ArticleNumbers.Select(a => new XElement(Ns + "ArticleNumber", OptAttr("ArticleNumberType", a.Type), a.Value)),
             new XElement(Ns + "Quantity", new XAttribute("Unit", l.Unit), Dec(l.Quantity)),
             new XElement(Ns + "UnitPrice", OptAttr("BaseQuantity", Dec(l.BaseQuantity)), Dec(l.UnitPrice)),
-            l.ReductionsAndSurcharges.Count == 0 ? null : new XElement(Ns + "ReductionAndSurchargeListLineItemDetails",
-                l.ReductionsAndSurcharges.Select(r => WriteLineReductionOrSurcharge(r, l))),
-            l.Delivery == null ? null : WriteDelivery(l.Delivery),
+            l.AllowancesAndCharges.Count == 0 ? null : new XElement(Ns + "ReductionAndSurchargeListLineItemDetails",
+                l.AllowancesAndCharges.Select(r => WriteLineReductionOrSurcharge(r, l))),
+            l.DeliveryInformation == null ? null : WriteDelivery(l.DeliveryInformation),
             l.BillersOrderReference == null ? null : WriteLineOrderReference("BillersOrderReference", l.BillersOrderReference),
             l.InvoiceRecipientsOrderReference == null ? null
                 : WriteLineOrderReference("InvoiceRecipientsOrderReference", l.InvoiceRecipientsOrderReference),
@@ -158,20 +158,20 @@ namespace EbInterface.Internal
         /// In 4.3 hat eine sonstige Abgabe auf Zeilenebene keinen eigenen Steuersatz, ab 5.0 ist er Pflicht. Sie gehört
         /// zur Zeile und wird mit ihr versteuert – daher gelten fehlend Steuersatz und -kategorie der Zeile.
         /// </summary>
-        private XElement WriteLineReductionOrSurcharge(ReductionOrSurcharge r, LineItem line) => r.Kind switch
+        private XElement WriteLineReductionOrSurcharge(AllowanceCharge r, InvoiceLine line) => r.Kind switch
         {
-            ReductionOrSurchargeKind.Reduction => WriteReductionBase("ReductionListLineItem", r),
-            ReductionOrSurchargeKind.Surcharge => WriteReductionBase("SurchargeListLineItem", r),
+            AllowanceChargeKind.Allowance => WriteReductionBase("ReductionListLineItem", r),
+            AllowanceChargeKind.Charge => WriteReductionBase("SurchargeListLineItem", r),
             _ => WriteOtherVatableTax("OtherVATableTaxListLineItem", r,
                 r.TaxPercent ?? line.TaxPercent, r.TaxCategoryCode ?? line.TaxCategoryCode),
         };
 
-        private XElement WriteHeaderReductionOrSurcharge(ReductionOrSurcharge r)
+        private XElement WriteHeaderReductionOrSurcharge(AllowanceCharge r)
         {
-            if (r.Kind == ReductionOrSurchargeKind.OtherVatableTax)
+            if (r.Kind == AllowanceChargeKind.OtherVatableTax)
                 return WriteOtherVatableTax("OtherVATableTax", r);
 
-            XElement element = WriteReductionBase(r.Kind == ReductionOrSurchargeKind.Reduction ? "Reduction" : "Surcharge", r);
+            XElement element = WriteReductionBase(r.Kind == AllowanceChargeKind.Allowance ? "Reduction" : "Surcharge", r);
             decimal net = r.Amount ?? (r.BaseAmount ?? 0m) * (r.Percentage ?? 0m) / 100m;
             element.Add(new XElement(Ns + "TaxItem",
                 El("TaxableAmount", Dec(net)),
@@ -179,17 +179,17 @@ namespace EbInterface.Internal
             return element;
         }
 
-        private XElement WriteReductionBase(string name, ReductionOrSurcharge r) => new XElement(Ns + name,
+        private XElement WriteReductionBase(string name, AllowanceCharge r) => new XElement(Ns + name,
             El("BaseAmount", Dec(r.BaseAmount)),
             OptEl("Percentage", Dec(r.Percentage)),
             OptEl("Amount", Dec(r.Amount)),
             OptEl("Comment", r.Comment));
 
         /// <summary>Ab 5.0 wie ein TaxItem plus TaxID.</summary>
-        private XElement WriteOtherVatableTax(string name, ReductionOrSurcharge r) =>
+        private XElement WriteOtherVatableTax(string name, AllowanceCharge r) =>
             WriteOtherVatableTax(name, r, r.TaxPercent, r.TaxCategoryCode);
 
-        private XElement WriteOtherVatableTax(string name, ReductionOrSurcharge r, decimal? taxPercent, string? taxCategory) => new XElement(Ns + name,
+        private XElement WriteOtherVatableTax(string name, AllowanceCharge r, decimal? taxPercent, string? taxCategory) => new XElement(Ns + name,
             El("TaxableAmount", Dec(r.BaseAmount)),
             TaxPercent(taxPercent, taxCategory, exempt: false),
             OptEl("TaxAmount", Dec(r.Amount)),
@@ -198,7 +198,7 @@ namespace EbInterface.Internal
 
         // --- Steuer -------------------------------------------------------------------------------
 
-        private XElement WriteTaxItem(TaxItem t) => new XElement(Ns + "TaxItem",
+        private XElement WriteTaxItem(VatBreakdown t) => new XElement(Ns + "TaxItem",
             El("TaxableAmount", Dec(t.TaxableAmount)),
             TaxPercent(t.TaxPercent, t.TaxCategoryCode, t.TaxExemptionReason != null),
             OptEl("TaxAmount", Dec(t.TaxAmount)),

@@ -23,7 +23,7 @@ namespace EbInterface.Tests
 
             Assert.NotEqual(EbInterfaceVersion.Unknown, invoice.SourceVersion);
             Assert.Equal(xml.Root.Element(ns + "InvoiceNumber")!.Value, invoice.InvoiceNumber);
-            Assert.Equal(xml.Descendants(ns + "ListLineItem").Count(), invoice.AllLineItems.Count());
+            Assert.Equal(xml.Descendants(ns + "ListLineItem").Count(), invoice.AllInvoiceLines.Count());
             Assert.Equal(decimal.Parse(xml.Root.Element(ns + "PayableAmount")!.Value, System.Globalization.CultureInfo.InvariantCulture), invoice.PayableAmount);
             Assert.NotEmpty(invoice.Seller.VatIdentificationNumber);
         }
@@ -40,7 +40,7 @@ namespace EbInterface.Tests
             Assert.Equal("de", invoice.Language);
             Assert.Equal("T-2026-0001", invoice.InvoiceNumber);
             Assert.Equal(new DateTime(2026, 9, 1), invoice.InvoiceDate);
-            Assert.Equal(new DateTime(2026, 8, 28), invoice.Delivery!.Date);
+            Assert.Equal(new DateTime(2026, 8, 28), invoice.DeliveryInformation!.Date);
 
             Seller seller = invoice.Seller;
             Assert.Equal("ATU12345675", seller.VatIdentificationNumber);
@@ -55,7 +55,7 @@ namespace EbInterface.Tests
 
             Assert.Equal("4700000001", invoice.Buyer.OrderReference!.OrderId);
 
-            LineItem first = invoice.AllLineItems.First();
+            InvoiceLine first = invoice.AllInvoiceLines.First();
             Assert.Equal(new[] { "Druckerpapier A4, 500 Blatt" }, first.Descriptions);
             Assert.Equal(20m, first.Quantity);
             Assert.Equal("STK", first.Unit);
@@ -68,7 +68,7 @@ namespace EbInterface.Tests
             Assert.Equal("S", first.TaxCategoryCode);
             Assert.Equal(90.00m, first.LineItemAmount);
 
-            TaxItem tax = Assert.Single(invoice.TaxItems);
+            VatBreakdown tax = Assert.Single(invoice.VatBreakdowns);
             Assert.Equal(200.00m, tax.TaxableAmount);
             Assert.Equal(40.00m, tax.TaxAmount);
             Assert.Equal(240.00m, invoice.TotalGrossAmount);
@@ -107,12 +107,12 @@ namespace EbInterface.Tests
             Assert.Equal("EUR", invoice.Currency);
             Assert.Equal(new[] { "FS", "FN", "FBG" }, invoice.Seller.FurtherIdentifications.Select(f => f.IdentificationType));
 
-            LineItem first = invoice.AllLineItems.First();
+            InvoiceLine first = invoice.AllInvoiceLines.First();
             Assert.Equal(20m, first.TaxPercent);     // aus VATRate
             Assert.Null(first.TaxCategoryCode);      // gibt es in 4.3 nicht
             Assert.Equal("10", first.InvoiceRecipientsOrderReference!.OrderPositionNumber);
 
-            TaxItem tax = Assert.Single(invoice.TaxItems); // aus Tax/VAT/VATItem
+            VatBreakdown tax = Assert.Single(invoice.VatBreakdowns); // aus Tax/VAT/VATItem
             Assert.Equal(200.00m, tax.TaxableAmount);
             Assert.Equal(20m, tax.TaxPercent);
             Assert.Equal(40.00m, tax.TaxAmount);
@@ -134,17 +134,17 @@ namespace EbInterface.Tests
             Assert.Equal("Firma", invoice.Seller.Contact!.Salutation);
 
             int exemptionsInXml = xml.Descendants(ns + "ListLineItem").Count(l => l.Element(ns + "TaxExemption") != null);
-            Assert.Equal(exemptionsInXml, invoice.AllLineItems.Count(l => l.TaxExemptionReason != null));
+            Assert.Equal(exemptionsInXml, invoice.AllInvoiceLines.Count(l => l.TaxExemptionReason != null));
 
-            LineItem exempt = invoice.AllLineItems.First(l => l.TaxExemptionReason != null);
+            InvoiceLine exempt = invoice.AllInvoiceLines.First(l => l.TaxExemptionReason != null);
             Assert.Equal("S69", exempt.TaxExemptionCode);
             Assert.Equal("Steuerfrei (gemäß § x UStG)", exempt.TaxExemptionReason);
             Assert.Equal(0m, exempt.TaxPercent);
             Assert.Equal(new[] { "BillersArticleNumber:BAN 123", "InvoiceRecipientsArticleNumber:SAN 345", "PZN:PZN39483", "GTIN:54563256987542" }, exempt.ArticleNumbers.Select(a => $"{a.Type}:{a.Value}"));
             Assert.Equal("kg", exempt.Unit);
             Assert.Equal(1m, exempt.BaseQuantity);
-            ReductionOrSurcharge reduction = exempt.ReductionsAndSurcharges.First();
-            Assert.Equal(ReductionOrSurchargeKind.Reduction, reduction.Kind);
+            AllowanceCharge reduction = exempt.AllowancesAndCharges.First();
+            Assert.Equal(AllowanceChargeKind.Allowance, reduction.Kind);
             Assert.Equal(241.89m, reduction.BaseAmount);
         }
 

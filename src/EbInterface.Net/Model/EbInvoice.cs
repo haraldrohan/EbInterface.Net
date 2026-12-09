@@ -48,7 +48,7 @@ namespace EbInterface.Model
         public List<DocumentReference> RelatedDocuments { get; } = new List<DocumentReference>();
 
         /// <summary>Lieferung.</summary>
-        public Delivery? Delivery { get; set; }
+        public DeliveryInformation? DeliveryInformation { get; set; }
 
         /// <summary>Rechnungssteller (Verkäufer); in ebInterface <c>Biller</c>.</summary>
         public Seller Seller { get; set; } = new Seller();
@@ -69,16 +69,16 @@ namespace EbInterface.Model
         public List<ItemList> ItemLists { get; } = new List<ItemList>();
 
         /// <summary>Alle Rechnungszeilen aller Positionslisten in Dokumentreihenfolge.</summary>
-        public IEnumerable<LineItem> AllLineItems => ItemLists.SelectMany(list => list.LineItems);
+        public IEnumerable<InvoiceLine> AllInvoiceLines => ItemLists.SelectMany(list => list.InvoiceLines);
 
         /// <summary>Beträge nach der Steuer, z. B. Pfand (4.3 und 6.1).</summary>
         public List<BelowTheLineItem> BelowTheLineItems { get; } = new List<BelowTheLineItem>();
 
         /// <summary>Auf- und Abschläge auf Rechnungsebene.</summary>
-        public List<ReductionOrSurcharge> ReductionsAndSurcharges { get; } = new List<ReductionOrSurcharge>();
+        public List<AllowanceCharge> AllowancesAndCharges { get; } = new List<AllowanceCharge>();
 
         /// <summary>Umsatzsteuer je Steuersatz.</summary>
-        public List<TaxItem> TaxItems { get; } = new List<TaxItem>();
+        public List<VatBreakdown> VatBreakdowns { get; } = new List<VatBreakdown>();
 
         /// <summary>Sonstige Steuern.</summary>
         public List<OtherTax> OtherTaxes { get; } = new List<OtherTax>();
