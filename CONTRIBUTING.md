@@ -41,6 +41,8 @@ UID-Nummern, IBANs und Beträge durch erfundene Werte ersetzen.
   (erfundene Namen, gültige, aber erfundene UID-Nummern, E-Mail-Adressen nur mit `example.org`).
 - Die angepassten Schemas und Beispielrechnungen von e-Rechnung.gv.at (BRZ) **nicht** ins Repository übernehmen –
   sie sind nicht frei lizenziert. Eigene Testdaten dürfen sich an ihrem Aufbau orientieren.
+- Die CI prüft beides automatisch (Schemas und Beispiele von e-Rechnung.gv.at, E-Mail-Adressen außerhalb der
+  Beispieldomains). Lokal: `bash .github/scripts/check-content.sh`.
 - Übernommenen Code aus anderen Projekten nur mit verträglicher Lizenz, mit Herkunftsvermerk im Code und Eintrag in
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

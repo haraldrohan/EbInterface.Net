@@ -118,6 +118,11 @@ Grundsätze dazu:
 - Keine E-Mail-Adressen in Dateien (Testdaten nur mit reservierten Beispieldomains wie `example.org`); Commits nur mit
   der GitHub-Noreply-Adresse 14447036+haraldrohan@users.noreply.github.com; Sicherheitsmeldungen über GitHub Private
   Vulnerability Reporting.
+- **Guardrails:** `.claude/hooks/git-guard.sh` (PreToolUse-Hook) sperrt für Claude Force-Push, `reset --hard`,
+  `clean -f`, `branch -D`, `checkout/restore .` sowie Release-Tags `v*` und `gh release create`. Solche Schritte führt
+  Harald selbst aus. Der Hook prüft den ganzen Befehlstext – auch Testskripte oder Commit-Nachrichten, die diese
+  Befehle nur erwähnen, werden gesperrt (dann über eine Datei arbeiten). `.github/scripts/check-content.sh` (CI-Job
+  `content`) lehnt BRZ-Schemas/-Beispiele und fremde E-Mail-Adressen ab.
 - Keine Wertungen über andere Firmen, Projekte oder Websites in öffentlichen Dateien – auch nicht in
   Commit-Nachrichten. Solche Notizen gehören in ~/.claude/ebinterface-hintergrund.md.
 
