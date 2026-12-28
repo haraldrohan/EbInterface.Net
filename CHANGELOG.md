@@ -8,6 +8,10 @@ Alle wesentlichen Änderungen werden hier dokumentiert. Das Format folgt [Keep a
 - Begriffsübersicht `docs/begriffe.md`: deutscher Fachbegriff, Element in ebInterface, Begriff in der EN 16931 und
   Name im Modell, z. B. Rechnungssteller = `Biller` = BG-4 Seller = `Seller`. Ein Test hält die Namen aktuell.
 
+### Geändert
+- MCP-Server (`EbInterface.Net.Mcp`): benötigt jetzt .NET 10 statt .NET 8, weil das MCP-SDK ab Version 2.5 nur noch
+  .NET 10 unterstützt. SDK `ModelContextProtocol` 2.5.0. Die Bibliothek selbst bleibt bei `netstandard2.0` und `net8.0`.
+
 ## [0.2.0] – 2026-12-09
 
 **Inkompatible Version:** Das Modell verwendet jetzt die Namen der EN 16931 (Vorbereitung auf ebInterface 7.0).

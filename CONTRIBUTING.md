@@ -22,7 +22,7 @@ UID-Nummern, IBANs und Beträge durch erfundene Werte ersetzen.
 
 ### Regeln für Code und Tests
 
-- **Zielframeworks** sind `netstandard2.0` und `net8.0`. Keine APIs oder Sprachmittel, die unter netstandard2.0 fehlen
+- **Zielframeworks** der Bibliothek sind `netstandard2.0` und `net8.0`, der MCP-Server läuft auf `net10.0`. Keine APIs oder Sprachmittel, die unter netstandard2.0 fehlen
   (z. B. keine `record`-Typen, kein `init`).
 - **Keine Abhängigkeiten** zu anderen Paketen und **keine Netzwerkzugriffe** in der Bibliothek.
 - XML immer über die sicheren Einstellungen in `Internal/XmlSettings` lesen.

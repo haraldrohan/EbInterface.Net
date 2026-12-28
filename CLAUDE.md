@@ -135,7 +135,7 @@ Ablauf, Aufgabenteilung und Prüfung danach: Skill `nuget-release`.
 
 ## MCP-Server (`src/EbInterface.Net.Mcp`)
 
-Zweites Paket im selben Repository (net8.0, .NET-Tool `ebinterface-mcp`, SDK `ModelContextProtocol`), gleiche Version
+Zweites Paket im selben Repository (net10.0, weil das SDK ab 2.5 nur noch .NET 10 unterstützt; .NET-Tool `ebinterface-mcp`, SDK `ModelContextProtocol`), gleiche Version
 wie die Bibliothek (`<Version>` in Directory.Build.props). Werkzeuge in `InvoiceTools.cs`: Dateipfade statt XML-Inhalt,
 kompakte deutsche Textantworten, IBANs gekürzt. `explain_code` liest `docs/pruefregeln.md` (eingebettet) – neue
 Codes dort eintragen, dann kennt sie auch der Server. Protokolltest startet den echten Server über stdio.
