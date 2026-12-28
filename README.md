@@ -96,7 +96,7 @@ keinen eigenen Steuersatz; beim Upgrade gilt der Satz der Zeile. Die Zahlungsart
 ### Aus Claude heraus (MCP-Server)
 
 Das Zusatzpaket `EbInterface.Net.Mcp` stellt Prüfung, Lesen und Upgrade als lokalen MCP-Server bereit, z. B. für
-Claude Code oder Claude Desktop: `dotnet tool install -g EbInterface.Net.Mcp`, dann
+Claude Code oder Claude Desktop (benötigt .NET 10): `dotnet tool install -g EbInterface.Net.Mcp`, dann
 `claude mcp add --scope user ebinterface -- ebinterface-mcp`. Details und Hinweise zum Datenschutz stehen im
 [README des MCP-Pakets](https://github.com/haraldrohan/EbInterface.Net/blob/main/src/EbInterface.Net.Mcp/README.md).
 

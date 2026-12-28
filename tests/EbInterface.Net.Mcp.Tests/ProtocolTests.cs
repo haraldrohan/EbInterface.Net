@@ -50,12 +50,13 @@ namespace EbInterface.Mcp.Tests
         private static string FindServerDll()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            string configuration = dir.Parent!.Name; // …/bin/<Konfiguration>/net8.0/
+            string targetFramework = dir.Name;       // …/bin/<Konfiguration>/<Zielframework>/
+            string configuration = dir.Parent!.Name;
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "EbInterface.Net.sln")))
                 dir = dir.Parent;
 
             Assert.NotNull(dir);
-            string dll = Path.Combine(dir!.FullName, "src", "EbInterface.Net.Mcp", "bin", configuration, "net8.0", "EbInterface.Net.Mcp.dll");
+            string dll = Path.Combine(dir!.FullName, "src", "EbInterface.Net.Mcp", "bin", configuration, targetFramework, "EbInterface.Net.Mcp.dll");
             Assert.True(File.Exists(dll), $"Server nicht gebaut: {dll}");
             return dll;
         }
